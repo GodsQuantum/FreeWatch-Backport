@@ -1,68 +1,139 @@
 <p align="center"><img src="../assets/branding/banner.jpg" width="100%" alt="FreeWatch-Backport"></p>
 <h1 align="center">FreeWatch-Backport</h1>
-<p align="center">让第一代蜂窝版 Apple Watch SE 在法国 Free Mobile 网络上继续使用。</p>
-<p align="center"><a href="../README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center">在 watchOS 10.6.2 上使用第一代蜂窝版 Apple Watch SE 和法国 Free Mobile 套餐。</p>
+<p align="center"><a href="../README.md">Français</a> · <a href="README.en.md">English</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
-## 5.3 实验预览
+## 5.3 预览版
 
-独立的本地兼容性工具和指南，与 Apple 或 Free 无关联。需要合法的 Free 订阅及正常运营商认证。本工具不提供免费服务，也不绕过激活锁。
+目标是让 Free 未正式支持的第一代 SE 使用通话和 4G。参考设备在关闭 Wi-Fi 和蓝牙后成功上网并拨打电话。持续服务、恢复原配置以及重启后的稳定性尚未验证。请勿依赖此配置处理紧急情况。
 
-| 参考设备 | 实际观察 |
-|---|---|
-| iPhone 7 (iPhone9,1)、iOS 15.8.8、Free 50.0.1 | 临时本地配置、原生 CommCenter 重载、正常 Free 登录 |
-| Apple Watch SE GPS + Cellular (Watch5,11)、watchOS 10.6.2 | 安装原始 Free Watch 37.1 并独立读回 |
-| 组合流程 | 用户报告关闭 Wi-Fi 和蓝牙后可独立使用蜂窝数据和拨打电话 |
+## 1. 检查硬件
 
-**限制：** 仅验证过一套硬件组合。后续诊断仍显示 Free 37.1，但 SIM/基带 NotReady，ICCID 不可读取。持续服务、重启后保持、来电、紧急呼叫及其他型号尚未验证。集成版 5.3 已通过真实设备只读预检和模拟事务测试，尚未重新在真实设备上完成整套激活。请勿依赖此配置处理紧急情况。
+需要 iPhone 7 (iPhone9,1)、iOS 15.8.8、Free 50.0.1；第一代蜂窝版 SE (Watch5,11)、watchOS 10.6.2；本人符合条件的 Free 套餐、SIM 卡及账户；有网络的 Linux 电脑和 USB 数据线。其他型号、配置及 10.6.x 的其他版本均未验证。不要为尝试此工具而升级、抹除设备或删除正常套餐。
 
-## 前提条件
+## 2. 准备 iPhone 和手表
 
-- 上述已配对且 USB 已信任的精确 iPhone/Watch 组合；iPhone 已启用 rootless 越狱、mobile 用户的 OpenSSH 和合法交互式 sudo。参考 [Dopamine](https://github.com/opa334/Dopamine) 和 [iOS CFW Guide](https://ios.cfw.guide/)。本工具不负责越狱或配对。
-- 自己的正常 Free 账号及订阅，手表没有已激活或正在激活的蜂窝套餐。不要为了试用而删除正常工作的套餐。
-- Linux、Python 3、OpenSSH、usbmuxd，以及 libimobiledevice 的 `idevice_id` 和 `iproxy`。通过发行版安装。保留备份及可正常使用的手机。
-- 仅连接一台已解锁 iPhone，手表保持在附近。其他固件或运营商配置将被拒绝。
+备份两台设备，将 Free SIM 插入 iPhone，确认通话、数据和设置 > 通用 > 关于本机中的版本。根据 [iOS CFW Guide](https://ios.cfw.guide/) 和 [Dopamine](https://github.com/opa334/Dopamine) 的适用说明启用 rootless 越狱。工具不会越狱或修复配对。在 Sileo 中安装 OpenSSH Server、sudo，以及可用的 NewTerm 3 Beta。需要合法的管理员权限和已知的非默认密码。手表必须已配对、设置完成、无正在激活或有效的蜂窝套餐。如果尚未配对，先使用 Apple 正常配对流程。此前一次设置临时关闭 iPhone Wi-Fi 后成功，请随后重新开启；不保证在此版本上重新配对成功。若失败请停止。保持手表解锁并靠近 iPhone。
 
-## 准备
+## 3. 准备 Linux 电脑
+
+打开终端。除特别注明外，所有命令均在 Linux 电脑上执行。
+
+Debian/Ubuntu:
+
+```sh
+sudo apt update
+sudo apt install git python3 python3-venv openssh-client usbmuxd libimobiledevice-utils libusbmuxd-tools
+```
+
+Arch/CachyOS:
+
+```sh
+sudo pacman -S --needed git python python-pip openssh usbmuxd libimobiledevice libusbmuxd
+```
+
+```sh
+command -v git python3 ssh idevice_id iproxy
+iproxy --help
+```
+
+应显示五个路径，以及支持 `LOCAL_PORT:DEVICE_PORT`、`--local`、`--source` 的帮助。必要时安装兼容的 [libusbmuxd](https://github.com/libimobiledevice/libusbmuxd)。
 
 ```sh
 git clone https://github.com/GodsQuantum/FreeWatch-Backport.git
 cd FreeWatch-Backport
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python freewatch.py --version
 ```
 
-准备 mobile 用户的 SSH 密钥认证。一个终端运行 `iproxy --local --source 127.0.0.1 2222:22`。独立核对 iPhone SSH 主机密钥指纹后，在另一终端运行 `ssh -p 2222 -o HostKeyAlias=freewatch-usb mobile@127.0.0.1`。如需授权已有公钥，使用 `ssh-copy-id -p 2222 -o HostKeyAlias=freewatch-usb mobile@127.0.0.1`。运行工具前关闭手动启动的 iproxy。不要禁用主机密钥验证。自定义 `--identity-file`、`--known-hosts-file`、`--host-key-alias`、`--ssh-port` 参数应位于子命令前。
+应显示 `5.3.0`。保持此终端在工具目录中。
+
+## 4. 连接并信任 iPhone
+
+通过 USB 连接一台已解锁的 iPhone，接受信任提示，第 8 步结束前保持连接。
+
+```sh
+idevice_id -l
+idevicepair validate
+```
+
+应只有一个设备标识且验证成功。不要分享标识。若未找到设备，检查数据线、信任和 usbmuxd。检查期间如手表出现正常信任提示，请确认。
+
+## 5. 配置 SSH（一次即可）
+
+已有可信 SSH 密钥时请复用。否则在第一个 Linux 终端生成专用密钥（不要覆盖已有文件）：
+
+```sh
+ssh-keygen -t ed25519 -f ~/.ssh/freewatch_ed25519
+```
+
+如设置了密钥口令，使用 `ssh-add ~/.ssh/freewatch_ed25519`。在第二个 Linux 终端运行并保持开启：
+
+```sh
+iproxy --local --source 127.0.0.1 2222:22
+```
+
+在 **iPhone** 的 NewTerm 中查看主机指纹：
+
+```sh
+/var/jb/usr/bin/ssh-keygen -lf /var/jb/etc/ssh/ssh_host_ed25519_key.pub
+```
+
+回到第一个 Linux 终端：
+
+```sh
+ssh -p 2222 -o HostKeyAlias=freewatch-usb mobile@127.0.0.1
+```
+
+确认指纹一致（协商其他算法时检查对应密钥），接受后登录，再输入 `exit` 返回 Linux。绝不要禁用主机密钥验证。
+
+```sh
+ssh-copy-id -i ~/.ssh/freewatch_ed25519.pub -p 2222 -o HostKeyAlias=freewatch-usb mobile@127.0.0.1
+ssh -i ~/.ssh/freewatch_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -p 2222 -o HostKeyAlias=freewatch-usb mobile@127.0.0.1 'id -u'
+```
+
+应输出 `501`。sudo 仍需正常认证。失败时停止。在第二个终端按 Ctrl+C 结束 iproxy，工具会建立自己的临时 USB 转发。
+
+## 6. 只读预检
 
 ```sh
 .venv/bin/python freewatch.py status
-.venv/bin/python freewatch.py check
+.venv/bin/python freewatch.py --identity-file ~/.ssh/freewatch_ed25519 check
 ```
 
-预检对设备只读。工具通过 HTTPS 从 Apple 下载两份原始归档，核对固定大小及哈希，并从本机 iPhone 原始配置重建经过验证的临时配置。仓库不分发专有归档或个人配置。
+复用密钥时替换路径。可在子命令前指定 `--known-hosts-file`、`--host-key-alias`、`--ssh-port`。预期 Watch `10.6.2`，iPhone Free `50.0.1` 且 `radio_readiness: ready`，手表配置 `28.0` 或 `37.1`，预检 `stage: preflight`、`result: PASS`。工具从 Apple 下载原始归档并检查哈希，不分发 Apple 归档。遇到错误、版本不符、缺少信任或已有手表 ICCID，请停止。
 
-## 实验性应用
+## 7. 安装并激活
 
-仅在预检通过、手表无已激活或待激活套餐、且接受不受官方支持及可能失去蜂窝服务的风险时继续。
+仅在预检通过且无有效或待激活套餐时继续：
 
 ```sh
-.venv/bin/python freewatch.py apply --ack-unsupported --confirm-no-plan
+.venv/bin/python freewatch.py --identity-file ~/.ssh/freewatch_ed25519 apply --ack-unsupported --confirm-no-plan
 ```
 
-工具通过 iPhone 原生安装服务安装原始 Watch 归档并读取版本。随后备份 iPhone 原始配置，加载临时配置，并通过交互式 sudo 重载 CommCenter。请在 Watch 应用中完成正常 Free 登录及激活。短暂关闭 Wi-Fi 和蓝牙，测试蜂窝数据及普通电话，然后重新开启这两项无线功能。在终端按 Enter 恢复 iPhone 原始配置，必要时再次认证。恢复后检查手表服务。工具不会自动重启整机、抹除设备、删除套餐或重试。
+1. 如需要安装原始 Watch 配置，应出现 `watch_bundle` 和 `verified: true`。记下恢复目录，工具随后准备临时 iPhone 配置。
+2. 在终端按提示输入 iPhone 管理员密码。CommCenter 重载后等待 `Open Watch > Cellular`。
+3. **在 iPhone 上**，打开 Watch > 我的手表 > 蜂窝网络 > 设置蜂窝网络，完成正常的 Free 登录及激活。不要在终端输入 Free 凭据。
+4. 激活失败时进入第 8 步，不要删除套餐或重试，尊重运营商拒绝。
+5. 成功时保持终端开启。在手表设置中启用蜂窝数据，短暂关闭 Wi-Fi 和蓝牙，检查连接，刷新天气并拨打普通电话。随后重新开启两个无线功能。
 
-若恢复失败，保留显示的恢复目录。前一次事务结束后，使用相同版本及 SSH 参数：
+## 8. 恢复 iPhone 并验证
+
+回到 Linux 终端按 Enter，无论激活是否成功；必要时再次认证。恢复过程中不要拔线。应显示 `RESTORED`，本地验证成功时显示 `local_activation_and_stock_restore` 和 `PASS`，这不代表已注册网络。
 
 ```sh
-.venv/bin/python freewatch.py restore /var/mobile/Library/FreeWatchBackport.ABCDEF
+.venv/bin/python freewatch.py status
 ```
 
-将示例路径替换为实际显示的目录。不要发布账户标识或原始日志。如活动配置或手表状态异常，停止操作。本地安装成功不等于已注册网络或持续服务。
-
-## 测试与来源
+预期 Free `37.1`、ICCID 存在、手表 `radio_readiness: ready`。恢复后重复短暂的独立天气及通话测试。若保留恢复目录，请等待前一事务结束并使用相同版本及 SSH 参数：
 
 ```sh
-PYTHONPATH=. python3 -B -m unittest discover -s tests
-shellcheck reload_commcenter.sh
+.venv/bin/python freewatch.py --identity-file ~/.ssh/freewatch_ed25519 restore /var/mobile/Library/FreeWatchBackport.ABCDEF
 ```
 
-固定版本的原始 Free Watch 37.1 和 iPhone 67.1 归档从 Apple CDN 下载。工具使用 [pymobiledevice3](https://github.com/doronz88/pymobiledevice3) 和 [libimobiledevice](https://github.com/libimobiledevice/libimobiledevice)。参考 [Free 要求](https://mobile.free.fr/option-montre-connectee) 和 [Apple 兼容性](https://support.apple.com/fr-fr/119601)。此配置不受官方支持。代码和指南采用 MIT 许可证；Apple/Free 材料归相应权利人所有。不收集遥测或账号凭据。
+将示例路径替换为工具打印的路径。遇到异常配置、不确定的安装结果或恢复失败时停止，不自动重试。不要发布原始日志或标识。验证后拔线。若使用 Android，将 SIM 放回 Android，独立测试 iPhone 不可用时的来电、去电和数据。此用途及重启保持尚未验证，部分短信和通知需要 iPhone 在线。
+
+## 实际证据
+
+参考设备曾同时读到 Free 37.1 和 ICCID，用户报告独立上网和通话成功。后续读数仍显示 Free 37.1，但基带 NotReady、ICCID 不可读取。集成 5.3 通过真实设备只读预检及 36 项公开离线测试，未重新完成完整激活及恢复。独立项目，与 Apple 或 Free 无关联。[MIT 许可](../LICENSE) · [Free 要求](https://mobile.free.fr/option-montre-connectee) · [Apple](https://support.apple.com/fr-fr/119601) · [pymobiledevice3](https://github.com/doronz88/pymobiledevice3) · [libimobiledevice](https://github.com/libimobiledevice/libimobiledevice)。
