@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="FreeWatch-Backport">
+  <rect width="256" height="256" rx="54" fill="#0B1622"/>
+  <rect x="98" y="12" width="60" height="232" rx="22" fill="#223D4B"/>
+  <rect x="58" y="47" width="140" height="162" rx="37" fill="#14283A" stroke="#58D6C5" stroke-width="8"/>
+  <rect x="199" y="94" width="10" height="37" rx="5" fill="#AFC5C7"/>
+  <path d="M92 151v-20m24 20v-38m24 38V95m24 56V77" stroke="#58D6C5" stroke-width="13" stroke-linecap="round"/>
+  <path d="M94 175h68" stroke="#EAF8F5" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+</svg>
