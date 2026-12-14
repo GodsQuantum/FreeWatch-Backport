@@ -3,9 +3,11 @@
 <p align="center">在 watchOS 10.6.2 上使用第一代蜂窝版 Apple Watch SE 和法国 Free Mobile 套餐。</p>
 <p align="center"><a href="../README.md">Français</a> · <a href="README.en.md">English</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
-## 5.3 预览版
+## 5.3 — 我实际验证过的方法
 
-目标是让 Free 未正式支持的第一代 SE 使用通话和 4G。参考设备在关闭 Wi-Fi 和蓝牙后成功上网并拨打电话。持续服务、恢复原配置以及重启后的稳定性尚未验证。请勿依赖此配置处理紧急情况。
+我成功让自己的第一代蜂窝版 Apple Watch SE 在 watchOS 10.6.2 上使用 Free Mobile。关闭 Wi-Fi 和蓝牙后，我可以直接用手表上网、刷新天气并拨打电话。
+
+5.3 版把我实际成功的两步合为一体：在手表上安装 Free 运营商配置，再重载 iPhone 的 CommCenter 来激活套餐。一个工具，一套流程。请按顺序完成以下步骤。
 
 ## 1. 检查硬件
 
@@ -136,4 +138,4 @@ ssh -i ~/.ssh/freewatch_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o Strict
 
 ## 实际证据
 
-参考设备曾同时读到 Free 37.1 和 ICCID，用户报告独立上网和通话成功。后续读数仍显示 Free 37.1，但基带 NotReady、ICCID 不可读取。集成 5.3 通过真实设备只读预检及 36 项公开离线测试，未重新完成完整激活及恢复。独立项目，与 Apple 或 Free 无关联。[MIT 许可](../LICENSE) · [Free 要求](https://mobile.free.fr/option-montre-connectee) · [Apple](https://support.apple.com/fr-fr/119601) · [pymobiledevice3](https://github.com/doronz88/pymobiledevice3) · [libimobiledevice](https://github.com/libimobiledevice/libimobiledevice)。
+我验证了 Free 37.1 的安装、套餐激活，以及手表独立上网和通话。5.3 整合了这一方法，通过 36 项测试及真实设备只读预检。我没有删除已经可用的套餐来重新执行完整的 5.3 流程。后续一次检测显示配置仍在，但基带 NotReady 且 ICCID 不可读取。恢复 CommCenter 和重启后的持续稳定性仍待验证。本方案不受官方支持，请勿将其作为拨打紧急电话的唯一方式。独立项目，与 Apple 或 Free 无关联。[MIT 许可](../LICENSE) · [Free 要求](https://mobile.free.fr/option-montre-connectee) · [Apple](https://support.apple.com/fr-fr/119601) · [pymobiledevice3](https://github.com/doronz88/pymobiledevice3) · [libimobiledevice](https://github.com/libimobiledevice/libimobiledevice)。

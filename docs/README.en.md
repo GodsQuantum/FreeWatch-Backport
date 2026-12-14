@@ -3,9 +3,11 @@
 <p align="center">Use your first-generation cellular Apple Watch SE on watchOS 10.6.2 with your Free Mobile subscription.</p>
 <p align="center"><a href="../README.md">Français</a> · <a href="README.en.md">English</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
-## 5.3 preview
+## 5.3 — the method that worked for me
 
-The goal is calls and 4G on a first-generation SE that Free does not officially support. A reference setup could make a call and access the internet without Wi-Fi or Bluetooth. Sustained service, restoration and reboot persistence remain unverified. Do not rely on this setup for emergencies.
+I got my first-generation cellular Apple Watch SE on watchOS 10.6.2 working with Free Mobile. With Wi-Fi and Bluetooth switched off, I could use mobile data, refresh the weather and make a call straight from the watch.
+
+Version 5.3 brings together the two steps that worked for me: installing the Free carrier bundle on the Watch and reloading CommCenter on the iPhone to activate the plan. One tool, one procedure. Follow the steps in order.
 
 ## 1. Check your hardware
 
@@ -136,4 +138,4 @@ Replace the example path with the printed one. Stop on unexpected profiles, unce
 
 ## Evidence
 
-The reference Watch was independently observed with original Free 37.1 and an ICCID after provisioning; the owner reported standalone data and a call. A later check showed NotReady and no accessible ICCID despite the retained bundle. The integrated 5.3 client passed read-only hardware preflight and 36 offline public tests, not a fresh full activation/restoration. Independent project, not affiliated with Apple or Free. [MIT license](../LICENSE). [Free requirements](https://mobile.free.fr/option-montre-connectee) · [Apple](https://support.apple.com/fr-fr/119601) · [pymobiledevice3](https://github.com/doronz88/pymobiledevice3) · [libimobiledevice](https://github.com/libimobiledevice/libimobiledevice).
+I verified installation of Free 37.1 and plan activation, then used standalone data and calls on my Watch. Version 5.3 combines that method and passes 36 tests and a read-only preflight on my hardware. I have not removed my working plan to repeat the whole 5.3 process. A later check showed NotReady and no accessible ICCID even though the carrier bundle remained installed. Persistence after CommCenter restoration and reboot is still to be verified. This is not an officially supported configuration; do not rely on it as your only means of calling emergency services. Independent project, not affiliated with Apple or Free. [MIT license](../LICENSE). [Free requirements](https://mobile.free.fr/option-montre-connectee) · [Apple](https://support.apple.com/fr-fr/119601) · [pymobiledevice3](https://github.com/doronz88/pymobiledevice3) · [libimobiledevice](https://github.com/libimobiledevice/libimobiledevice).

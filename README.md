@@ -3,9 +3,11 @@
 <p align="center">Utilisez votre Apple Watch SE 1 cellulaire sous watchOS 10.6.2 avec votre forfait Free Mobile.</p>
 <p align="center"><a href="README.md">Français</a> · <a href="docs/README.en.md">English</a> · <a href="docs/README.zh-CN.md">简体中文</a></p>
 
-## V5.3 preview
+## V5.3 — la méthode qui fonctionne
 
-Le but : retrouver les appels et la 4G sur une Apple Watch SE 1 que Free ne prend pas officiellement en charge. La méthode a permis un appel et un accès Internet autonomes sur une montre de référence. Elle reste expérimentale : la tenue du forfait après restauration et redémarrage n'est pas certifiée. Ne comptez pas sur cette configuration pour les urgences.
+J’ai réussi à faire fonctionner mon Apple Watch SE cellulaire de première génération sous watchOS 10.6.2 avec Free Mobile. Wi-Fi et Bluetooth désactivés, j’ai pu utiliser la 4G, actualiser la météo et passer un appel depuis la montre.
+
+La V5.3 réunit les deux étapes qui ont fonctionné chez moi : l’installation du bundle Free sur la Watch et le rechargement de CommCenter sur l’iPhone pour activer le forfait. Un seul outil, une seule procédure. Suivez les étapes dans l’ordre.
 
 ## 1. Vérifier le matériel
 
@@ -168,6 +170,6 @@ Après les vérifications, débranchez le câble. Si vous utilisez un téléphon
 
 ## Ce qui a réellement été testé
 
-Sur le couple de référence, l'installation native Free 37.1 et le provisionnement ont été vérifiés séparément puis ensemble ; un appel et la météo sans Wi-Fi ni Bluetooth ont été rapportés par le propriétaire. Une lecture ultérieure a toutefois retrouvé le bundle mais un modem NotReady et un ICCID indisponible. La V5.3 intégrée a passé un préflight matériel en lecture seule et 36 tests publics hors ligne ; une nouvelle activation complète avec cette version et sa restauration n'ont pas été réalisées.
+J’ai validé l’installation de Free 37.1, l’activation du forfait et l’utilisation autonome de la data et des appels sur ma montre. La V5.3 rassemble cette méthode et passe 36 tests ainsi que le préflight sur mon matériel. Je n’ai pas effacé mon forfait fonctionnel pour rejouer intégralement la V5.3. Un contrôle ultérieur a signalé un modem NotReady et un ICCID indisponible malgré le bundle conservé. La persistance après restauration de CommCenter et redémarrage reste à vérifier. Cette méthode n’est pas officiellement prise en charge : ne l’utilisez pas comme seul moyen d’appel d’urgence.
 
 Projet indépendant, non affilié à Apple ou Free. Code et guide sous [licence MIT](LICENSE). Sources : [Free](https://mobile.free.fr/option-montre-connectee), [Apple](https://support.apple.com/fr-fr/119601), [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), [libimobiledevice](https://github.com/libimobiledevice/libimobiledevice).
